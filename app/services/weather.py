@@ -44,6 +44,12 @@ def city_candidates(text: str) -> list[str]:
     """Sorudaki olası şehir adları: "istanbul'da hava nasıl" -> ["istanbul"]."""
     words = re.findall(r"[a-zçğıöşü'’]+", norm(text))
     out = []
+    # İki kelimelik şehirler önce denenir ("new york", "san francisco"): "new" tek başına Newark'ı bulur
+    for a, b in zip(words, words[1:]):
+        a0 = re.split(r"['’]", a)[0]
+        b0 = _SUFFIX.sub("", re.split(r"['’]", b)[0]) if ("'" in b or "’" in b) else b
+        if a0 not in _STOP and b0 not in _STOP and len(a0) >= 2 and len(b0) >= 3 and "'" not in a and "’" not in a:
+            out.append(f"{a0} {b0}")
     for w in words:
         base = w.split("'")[0].split("’")[0] if ("'" in w or "’" in w) else w
         if base in _STOP or len(base) < 3:
@@ -62,19 +68,48 @@ def _get(url: str, params: dict) -> dict:
     return r.json()
 
 
+_FOLD = str.maketrans("çğıöşüâîû", "cgiosuaiu")
+
+
+def _fold(s: str) -> str:
+    """Karşılaştırma için: küçük harf, Türkçe ve aksanlı harfler sadeleşir (Tōkyō -> tokyo, Kars -> kars)."""
+    import unicodedata
+    s = norm(s).translate(_FOLD)
+    return "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))
+
+
+def pick_place(name: str, results: list[dict]) -> dict | None:
+    """Arama servisi benzer isimleri de döndürür ("kars" -> önce Karşıyaka). Sıra:
+    1) adı TAM eşleşen yerleşim yeri: Türkiye'deki, yoksa en kalabalık;
+    2) tam eşleşme yoksa: yalnızca büyük şehir (>= 100 bin) ve adı sorulanla başlıyorsa; yoksa None (tahmin yok).
+    Ülke adı ("almanya") -> {"country": ...}."""
+    q = _fold(name)
+    exact = [r for r in results if _fold(r.get("name", "")) == q]
+    if any(str(r.get("feature_code", "")).startswith("PCL") for r in exact):
+        return {"country": exact[0]["name"]}
+    towns = [r for r in exact if str(r.get("feature_code", "")).startswith("PPL")]
+    if towns:
+        tr = [r for r in towns if r.get("country_code") == "TR"]
+        best = tr[0] if tr else max(towns, key=lambda r: r.get("population") or 0)
+    else:
+        best = next((r for r in results if str(r.get("feature_code", "")).startswith("PPL")
+                     and (r.get("population") or 0) >= 100_000 and _fold(r.get("name", "")).startswith(q)), None)
+    if not best:
+        return None
+    return {"name": best["name"], "lat": best["latitude"], "lon": best["longitude"],
+            "country": None if best.get("country_code") == "TR" else best.get("country", best.get("country_code"))}
+
+
 def geocode(name: str) -> dict | None:
-    """Şehir adı -> {name, lat, lon}. Türkiye'deki sonuç tercih edilir."""
+    """Şehir adı -> {name, lat, lon, country}. Ülke adıysa {"country": ...}."""
     key = name.lower()
     if key in _geo_cache:
         return _geo_cache[key]
     try:
-        res = _get(GEO, {"name": name, "count": 5, "language": "tr", "format": "json"}).get("results") or []
+        res = _get(GEO, {"name": name, "count": 10, "language": "tr", "format": "json"}).get("results") or []
     except Exception:
         return None
-    res = [r for r in res if str(r.get("feature_code", "")).startswith("PPL")]   # yalnızca yerleşim yerleri
-    pick = next((r for r in res if r.get("country_code") == "TR"),
-                next((r for r in res if (r.get("population") or 0) >= 100_000), None))   # yurt dışı: yalnızca büyük şehir
-    found = {"name": pick["name"], "lat": pick["latitude"], "lon": pick["longitude"]} if pick else None
+    found = pick_place(name, res)
     _geo_cache[key] = found
     return found
 
@@ -115,6 +150,11 @@ def answer(text: str) -> str | None:
         place = geocode(settings.weather_city)
     if not place:
         return None
+    if "lat" not in place:                 # ülke adı: tek bir hava durumu yok
+        return (f"{place['country']} için tek bir hava durumu yok, ülke çok geniş. Bir şehir yazar mısınız? "
+                f"Örnek: \"Berlin'de hava nasıl\".")
+    if place.get("country"):               # yurt dışı: hangi ülke olduğu da yazılsın (Paris, Fransa)
+        place = dict(place, name=f"{place['name']} ({place['country']})")
     data = forecast(place)
     if not data:
         return None
