@@ -57,8 +57,6 @@
         <div id="messages" class="messages"></div>
         <div id="chat-status" class="msg"></div>
         <form id="chat-form" class="composer">
-          <textarea id="chat-input" rows="2" maxlength="4000"
-            placeholder="Sorunuzu yazın (Enter: gönder, Shift+Enter: yeni satır)"></textarea>
           <div class="composer-row">
             <div class="voice-menu">
               <button type="button" id="voice-menu-btn" class="icon-btn" title="Ses ayarları" aria-label="Ses ayarları"
@@ -74,8 +72,10 @@
                 </select>
               </div>
             </div>
-            <span class="spacer"></span>
-            <button type="button" id="mic-btn" class="mic" title="Basılı tutun ve konuşun (F8)">🎙 Basılı tutup konuş (F8)</button>
+            <textarea id="chat-input" rows="1" maxlength="4000"
+              placeholder="Sorunuzu yazın… (Enter: gönder, Shift+Enter: yeni satır)"></textarea>
+            <button type="button" id="mic-btn" class="mic icon-btn" title="Basılı tutun ve konuşun (F8)"
+                    aria-label="Basılı tutun ve konuşun (F8)">🎙</button>
             <button type="button" id="stop-btn" class="danger hidden">Durdur</button>
             <button type="submit" id="send-btn" class="primary">Gönder</button>
           </div>

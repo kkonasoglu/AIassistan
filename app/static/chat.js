@@ -115,7 +115,7 @@ const Chat = (() => {
     const input = $("chat-input");
     const text = (typeof override === "string" ? override : input.value).trim();
     if (!text || controller) return;
-    if (typeof override !== "string") input.value = "";
+    if (typeof override !== "string") { input.value = ""; fit(); }
     try {
       if (convId === null) convId = (await api("/api/chat/conversations", "POST")).id;
     } catch (e) { return say($("chat-status"), e.message); }
@@ -197,9 +197,17 @@ const Chat = (() => {
     }
   }
 
+  // Yazı alanı tek satırdan başlar, yazdıkça büyür (en fazla ~6 satır, sonra kaydırılır)
+  function fit() {
+    const t = $("chat-input");
+    t.style.height = "auto";
+    t.style.height = Math.min(t.scrollHeight, 160) + "px";
+  }
+
   function start() {
     if (started) { newChat(); return; }
     started = true;
+    $("chat-input").addEventListener("input", fit);
     $("chat-form").addEventListener("submit", ev => { ev.preventDefault(); send(); });
     $("chat-input").addEventListener("keydown", ev => {
       if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); send(); }

@@ -85,6 +85,7 @@ const Voice = (() => {
       if (!text) { if (typeof Dinyo !== "undefined") Dinyo.set("confused", 4000); return status("Ses anlaşılamadı. Biraz daha yüksek ve yakın konuşup tekrar deneyin."); }
       const input = $("chat-input");
       input.value = input.value.trim() ? input.value.trim() + " " + text : text;
+      input.dispatchEvent(new Event("input"));   // yazı alanı yüksekliği konuşulan metne uysun
       status("");
       if (!$("auto-send").checked && typeof Dinyo !== "undefined") Dinyo.set("idle");
       if ($("auto-send").checked) Chat.send(); else input.focus();
