@@ -270,3 +270,13 @@ button.side-toggle { padding: 4px 10px; font-size: 18px; line-height: 1.2; }
 .speak-btn.on { opacity: 1; color: var(--accent); animation: pulse 1s ease-in-out infinite; }
 .bubble.pending .speak-btn, .bubble.assistant .text:empty ~ .cards:empty ~ .speak-btn { display: none; }
 .bubble.assistant { padding-right: 36px; }
+
+/* ---- Yazı çubuğu: ince, tek satır, hap biçimi ---- */
+.composer { border-radius: 24px; padding: 4px 5px; box-shadow: none; }
+.composer textarea { height: 36px; padding: 8px 6px; line-height: 20px; }
+.composer-row { gap: 6px; align-items: flex-end; }
+.composer-row > button, .composer-row .icon-btn { height: 36px; min-width: 36px; margin: 0; border-radius: 18px; }
+.composer-row .icon-btn { width: 36px; padding: 0; display: grid; place-items: center; background: transparent; border-color: transparent;
+                          color: var(--muted); font-size: 17px; }
+.composer-row .icon-btn:hover, .composer-row .icon-btn[aria-expanded="true"] { background: var(--soft); border-color: transparent; color: var(--text); }
+.composer-row > button.primary { padding: 0 16px; }

@@ -208,6 +208,7 @@ const Chat = (() => {
     if (started) { newChat(); return; }
     started = true;
     $("chat-input").addEventListener("input", fit);
+    fit();
     $("chat-form").addEventListener("submit", ev => { ev.preventDefault(); send(); });
     $("chat-input").addEventListener("keydown", ev => {
       if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); send(); }
