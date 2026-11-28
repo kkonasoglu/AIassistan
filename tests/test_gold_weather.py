@@ -104,14 +104,30 @@ class Weather(unittest.TestCase):
                {"name": "Paris", "country_code": "US", "feature_code": "PPLA2", "population": 24782, "latitude": 33.6, "longitude": -95.5}]
         p = weather.pick_place("paris", res)
         self.assertEqual((p["name"], p["country"]), ("Paris", "Fransa"))
-        self.assertEqual(weather.pick_place("almanya", [{"name": "Almanya", "feature_code": "PCLI"}]), {"country": "Almanya"})
+        self.assertEqual(weather.pick_place("almanya", [{"name": "Almanya", "feature_code": "PCLI", "country_code": "DE"}]),
+                         {"country": "Almanya", "country_code": "DE"})
         self.assertIsNone(weather.pick_place("xyz", [{"name": "Başka Köy", "feature_code": "PPL", "population": 50}]))
 
     def test_two_word_city_tried_first(self):
         self.assertEqual(weather.city_candidates("new york hava durumu")[0], "new york")
 
-    def test_country_question_asks_for_city(self):
-        with patch.object(settings, "web_search", True), patch.object(weather, "geocode", return_value={"country": "Almanya"}):
+    def test_country_aliases(self):
+        self.assertEqual(weather.country_in("abd'de hava nasıl"), ("abd", "US"))
+        self.assertEqual(weather.country_in("türkiye hava durumu"), ("türkiye", "TR"))
+        self.assertEqual(weather.country_in("güney kore hava durumu"), ("güney kore", "KR"))   # en uzun ad önce
+        self.assertIsNone(weather.country_in("kars hava durumu"))
+
+    def test_country_gives_capital_weather(self):
+        berlin = {"name": "Berlin", "lat": 52.5, "lon": 13.4, "country": "Almanya"}
+        with patch.object(settings, "web_search", True), patch.object(weather, "geocode", return_value=berlin) as g, \
+             patch.object(weather, "forecast", return_value=WX):
+            a = weather.answer("almanya'da hava nasıl")
+        g.assert_called_with("Berlin", "DE")              # yalnızca Almanya'daki yerleşimler kabul edilir
+        self.assertTrue(a.startswith("Almanya için başkentin hava durumu:"))
+        self.assertIn("Berlin (Almanya): şu an", a)
+
+    def test_capital_not_found_asks_for_city(self):
+        with patch.object(settings, "web_search", True), patch.object(weather, "geocode", return_value=None):
             self.assertIn("şehir", weather.answer("almanya'da hava nasıl"))
 
     def test_disabled(self):
