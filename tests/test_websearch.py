@@ -75,8 +75,13 @@ class ChatFallback(unittest.TestCase):
         self.c.__enter__()
         self.c.post("/api/auth/setup", json={"username": "ayse", "password": "sifre123"})
         self.cid = self.c.post("/api/chat/conversations").json()["id"]
+        self._auto = patch.object(settings, "web_auto", self.AUTO)
+        self._auto.start()
+
+    AUTO = False   # bu sınıf "önce sor" modunu test eder; otomatik arama aşağıdaki AutoSearch sınıfında
 
     def tearDown(self):
+        self._auto.stop()
         self.c.__exit__(None, None, None)
         self._tmp.cleanup()
 
@@ -171,3 +176,42 @@ class ChatFallback(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AutoSearch(ChatFallback):
+    """Varsayılan: bilgi bankasında kayıt yoksa SORMADAN internette aranır."""
+    AUTO = True
+
+    # üst sınıfın "önce sor" testleri bu modda geçerli değil
+    test_no_kb_hit_asks_before_searching = test_yes_searches_original_question_and_shows_web_cards = None
+    test_no_declines_without_searching = test_answer_only_counts_right_after_the_offer = None
+    test_new_question_after_offer_is_a_new_question = test_yes_with_failed_search_says_so = None
+    test_empty_kb_also_asks = None
+
+    def test_default_is_auto(self):
+        self.assertTrue(type(settings).model_fields["web_auto"].default)
+
+    def test_no_kb_hit_searches_immediately(self):
+        a, b = self._no_kb()
+        with patch.object(settings, "web_search", True), a, b, \
+             patch("app.services.websearch.search", return_value=WEB) as ws, patch("app.services.llm.chat_stream") as cs:
+            ev = self.ask("yazıcı ağda görünmüyor")
+        ws.assert_called_once_with("yazıcı ağda görünmüyor")
+        cs.assert_not_called()
+        self.assertEqual([c["kind"] for c in next(e for e in ev if e["type"] == "cards")["cards"]], ["web", "web"])
+        self.assertEqual(text_of(ev), settings.web_auto_prefix + settings.web_note)
+        self.assertNotIn(settings.web_offer_question, text_of(ev))
+
+    def test_failed_auto_search_says_so(self):
+        a, b = self._no_kb()
+        with patch.object(settings, "web_search", True), a, b, patch("app.services.websearch.search", return_value=[]):
+            ev = self.ask("yazıcı ağda görünmüyor")
+        self.assertEqual(text_of(ev), settings.web_auto_prefix + settings.web_failed_note.strip())
+        self.assertEqual(ev[-1]["type"], "done")
+
+    def test_chitchat_commands_and_jokes_never_search(self):
+        with patch.object(settings, "web_search", True), patch("app.services.rag.search", return_value=[]), \
+             patch("app.services.rag.count", return_value=3), patch("app.services.websearch.search") as ws:
+            for q in ("merhaba", "naber", "merhaba de", "saat kaç", "bana bir şaka yap", "teşekkürler"):
+                self.ask(q)
+        ws.assert_not_called()

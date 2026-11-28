@@ -165,8 +165,11 @@ def stream(conv_id: int, body: MessageBody, user: User = Depends(current_user)):
             yield say(f'Kaydedildi: "{title}". Artık sohbette aranabilir.')
 
         async def web_offer(fallback: str):
-            """Bilgi bankasında cevap yok: önce "yok" de, internette aramayı SOR (kullanıcı onaylamadan aranmaz)."""
-            if settings.web_search:
+            """Bilgi bankasında cevap yok. web_auto: sormadan internette ara; değilse aramayı SOR."""
+            if settings.web_search and settings.web_auto:
+                async for ev in web_search_now(text, auto=True):
+                    yield ev
+            elif settings.web_search:
                 yield say(f"{fallback} {settings.web_offer_question}")
             else:
                 yield say(fallback)
@@ -182,17 +185,19 @@ def stream(conv_id: int, body: MessageBody, user: User = Depends(current_user)):
                 return msgs[-3]["content"]
             return None
 
-        async def web_search_now(question: str):
-            """Kullanıcı "evet" dedi: ara, sonuçları birebir kart olarak göster."""
-            yield _sse({"type": "status", "text": "İnternette aranıyor…"})
+        async def web_search_now(question: str, auto: bool = False):
+            """Ara, sonuçları birebir kart olarak göster. auto: soru sorulmadan (bilgi bankasında kayıt yokken)."""
+            yield _sse({"type": "status", "text": "Bilgi bankasında yok, internette aranıyor…" if auto
+                        else "İnternette aranıyor…"})
             results = await run(websearch.search, question)
+            prefix = settings.web_auto_prefix if auto else ""
             if not results:
-                yield say(settings.web_failed_note.strip())
+                yield say(prefix + settings.web_failed_note.strip())
                 return
             state["cards"] = [{"title": r["title"], "solution": r["snippet"], "url": r["url"],
                                "kind": "web"} for r in results]
             yield _sse({"type": "cards", "cards": state["cards"]})
-            yield say(settings.web_note)
+            yield say(prefix + settings.web_note)
 
         async def learn(content: str):
             """Yalnızca admin: anlatılan bilgiyi düzenler, önizleme gösterir (veya doğrudan kaydeder)."""

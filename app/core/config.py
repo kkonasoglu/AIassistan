@@ -122,9 +122,12 @@ class Settings(BaseSettings):
         "deneyebilir ya da bu bilginin eklenmesini bir yöneticiden isteyebilirsiniz."
     )
 
-    # --- İnternet araması (DuckDuckGo): bilgi bankasında cevap yoksa ÖNCE SORULUR, "evet" denirse aranır ---
+    # --- İnternet araması (DuckDuckGo): bilgi bankasında cevap yoksa aranır (web_auto=False ise önce sorulur) ---
     # Dışarı yalnızca temizlenmiş soru cümlesi gider. Tamamen offline kalmak için: OFIS_WEB_SEARCH=false
     web_search: bool = True
+    # True: bilgi bankasında kayıt yoksa SORMADAN internette aranır (kullanıcı kararı). False: önce sorulur.
+    web_auto: bool = True
+    web_auto_prefix: str = "Bilgi bankasında kayıt bulamadım, internette baktım. "
     web_results: int = 3
     web_timeout: int = 8
     web_region: str = "tr-tr"
