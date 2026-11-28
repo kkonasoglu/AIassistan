@@ -76,3 +76,4 @@ Tamamen yerel/offline ofis yapay zeka asistanı. Veri dışarı çıkmaz.
 13. **Şifre sıfırlama:** `docker-sifre-sifirla.bat KULLANICI_ADI` / `python -m app.reset_password`. Yanlış deneme kilidi sunucu belleğinde: betik uygulamayı yeniden başlatır.
 14. Bilgi bankası zamanla doldurulacak (kullanıcı kararı). Konnektör kaydı Docker'da (AnyDesk adımlarıyla). Telefondan LAN erişimi doğrulandı (kullanıcı).
 15. **İnternet araması artık otomatik** (kullanıcı kararı, 2026-11-28): kayıt yoksa sormadan aranır (`OFIS_WEB_AUTO`, varsayılan true). Soru cümlesi DuckDuckGo'ya gider (temizlenmiş).
+16. **Linkler yerine cevap:** `app/services/rates.py` (TCMB today.xml, 30 dk önbellek, 2 deneme; TLS bazen takılıyor, ilk sorgu ~10 sn) ve `websearch.direct_answer` (model sonuçlardan kısa cevap; rakam doğrulaması `check_answer`). Canlı: başkent sorusu doğru, altın/hava için sonuç özetlerinde rakam olmadığından cevap çıkmadı (kartlar gösterildi). Altın TCMB dosyasında yok.

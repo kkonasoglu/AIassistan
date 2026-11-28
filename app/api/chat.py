@@ -27,7 +27,7 @@ from pydantic import BaseModel
 from app.api.deps import current_user
 from app.core.config import settings
 from app.services import (chat_store, commands, freemode, intent, knowledge, learning, llm, llm_queue, memory,
-                          notes, rag, websearch)
+                          notes, rag, rates, websearch)
 from app.services.users import User
 
 router = APIRouter(prefix="/chat")
@@ -197,7 +197,15 @@ def stream(conv_id: int, body: MessageBody, user: User = Depends(current_user)):
             state["cards"] = [{"title": r["title"], "solution": r["snippet"], "url": r["url"],
                                "kind": "web"} for r in results]
             yield _sse({"type": "cards", "cards": state["cards"]})
-            yield say(prefix + settings.web_note)
+            short = None
+            if settings.web_answer:      # linkler yerine kısa cevap (her rakamı sonuçlarda geçmeli; yoksa yalnızca kartlar)
+                yield _sse({"type": "status", "text": "Sonuçlardan cevap çıkarılıyor…"})
+                async with llm_queue.slot():
+                    short = await run(websearch.direct_answer, question, results)
+            if short:
+                yield say(f"{short}\n\n{settings.web_answer_note}")
+            else:
+                yield say(prefix + settings.web_note)
 
         async def learn(content: str):
             """Yalnızca admin: anlatılan bilgiyi düzenler, önizleme gösterir (veya doğrudan kaydeder)."""
@@ -271,6 +279,8 @@ def stream(conv_id: int, body: MessageBody, user: User = Depends(current_user)):
                     yield ev
             elif (quick := await run(commands.quick_reply, text, user.call_name, last_assistant_reply)) is not None:
                 yield say(quick)   # "merhaba de", "sen kimsin", "saat kaç": komutu yerine getir
+            elif (rate := await run(rates.answer, text)) is not None:
+                yield say(rate)    # "dolar kaç tl": link değil, TCMB'den doğrudan rakam
             elif settings.free_mode and freemode.is_free_task(text):
                 # Sınırlı serbest mod. Şaka/şiir/e-posta: hazır içerik. Çeviri/özet/düzeltme: model, yalnızca
                 # verilen metin üzerinde (son birkaç mesajı görür: "bunu çevir" önceki cevaba gönderme yapabilir).

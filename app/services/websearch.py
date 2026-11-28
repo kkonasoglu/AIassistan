@@ -47,3 +47,40 @@ def search(text: str) -> list[dict]:
             out.append({"title": str(r.get("title") or url).strip()[:200],
                         "snippet": str(r.get("body") or "").strip()[:400], "url": url})
     return out[:settings.web_results]
+
+
+# ---------- Linkler yerine kısa, doğrulanmış cevap ----------
+ANSWER_PROMPT = (
+    "Aşağıda bir sorunun internet arama sonuçları var. Soruyu YALNIZCA bu sonuçlardaki bilgilerle, Türkçe, "
+    "en çok 2 kısa cümleyle doğrudan cevapla. Rakamları sonuçlarda yazdığı gibi kullan. Sonuçlarda net bir "
+    "cevap yoksa yalnızca NET_CEVAP_YOK yaz. Açıklama, selamlama, bağlantı ekleme."
+)
+NO_ANSWER = "NET_CEVAP_YOK"
+_NUM = re.compile(r"\d+(?:[.,]\d+)*")
+
+
+def _nums(text: str) -> set[str]:
+    return {n.replace(".", "").replace(",", "") for n in _NUM.findall(text)}
+
+
+def check_answer(answer: str, results: list[dict]) -> str | None:
+    """Modelin cevabı kabul edilebilir mi? Her rakam sonuçlarda geçmeli (uydurma rakam yok);
+    boş/çok uzun/"cevap yok" ise None."""
+    a = " ".join(answer.split()).strip(" \"'")
+    if not a or NO_ANSWER in a or len(a) > 350 or "http" in a:
+        return None
+    source = " ".join(f"{r['title']} {r['snippet']}" for r in results)
+    if not _nums(a) <= _nums(source):
+        return None
+    return a
+
+
+def direct_answer(question: str, results: list[dict]) -> str | None:
+    """Arama sonuçlarından kısa cevap çıkarır (model), doğrulanamazsa None (kartlar yine gösterilir)."""
+    from app.services import llm
+    listing = "\n".join(f"- {r['title']}: {r['snippet']}" for r in results)
+    try:
+        raw = llm.complete_text(ANSWER_PROMPT, f"Soru: {question}\n\nArama sonuçları:\n{listing}", max_tokens=150)
+    except Exception:
+        return None
+    return check_answer(raw, results)
