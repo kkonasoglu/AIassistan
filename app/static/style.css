@@ -164,7 +164,7 @@ button.mic.recording { background: var(--danger); color: #fff; border-color: var
 .dinyo { --lx: 0px; --ly: 0px;
          display: flex; align-items: center; gap: 16px; margin: 12px 0 0; padding: 10px 18px;
          background: var(--face); border: 1px solid var(--line); border-radius: 16px; flex: none; }
-.dinyo .face { display: flex; gap: 22px; padding: 8px 14px; background: none; border: 0; }
+.dinyo .face { display: flex; gap: 12px; padding: 8px 14px; background: none; border: 0; }
 .dinyo .eye { width: calc(var(--es, 34px) * .75); height: calc(var(--es, 34px) * 1.2);   /* dikey dikdörtgen, hafif yuvarlak köşe */ translate: calc(var(--lx) * var(--k, 1)) calc(var(--ly) * var(--k, 1)); transition: translate .16s ease-out, scale .2s;
               /* neon parlama yok: yalnızca düz gözler */
               animation: idle 4s ease-in-out infinite; }
@@ -239,7 +239,7 @@ button.mic.recording { background: var(--danger); color: #fff; border-color: var
 /* SAHNE: boş sohbette Dinyo sohbet alanının ortasında, büyük gözler + büyük "Hoş geldin" */
 .chat-main.stage .dinyo { flex: 1; flex-direction: column; justify-content: center; gap: 22px; margin: 0; padding: 0;
                           background: transparent; border: 0; text-align: center; min-height: 0; --es: clamp(56px, 11vw, 96px); --k: 2.4; }
-.chat-main.stage .dinyo .face { gap: calc(var(--es) * .7); padding: calc(var(--es) * .3) calc(var(--es) * .6); }
+.chat-main.stage .dinyo .face { gap: calc(var(--es) * .35); padding: calc(var(--es) * .3) calc(var(--es) * .6); }
 .chat-main.stage .dinyo .big { display: block; font-size: clamp(30px, 5.5vw, 56px); font-weight: 750; letter-spacing: -.01em; min-height: 1.2em;
                                background: linear-gradient(90deg, var(--text), var(--neon)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .chat-main.stage .dinyo .big.typing::after { -webkit-text-fill-color: var(--neon); }
