@@ -26,7 +26,7 @@ from pydantic import BaseModel
 
 from app.api.deps import current_user
 from app.core.config import settings
-from app.services import (chat_store, commands, intent, knowledge, learning, llm, llm_queue, memory,
+from app.services import (chat_store, commands, freemode, intent, knowledge, learning, llm, llm_queue, memory,
                           notes, rag, websearch)
 from app.services.users import User
 
@@ -266,6 +266,20 @@ def stream(conv_id: int, body: MessageBody, user: User = Depends(current_user)):
                     yield ev
             elif (quick := await run(commands.quick_reply, text, user.call_name, last_assistant_reply)) is not None:
                 yield say(quick)   # "merhaba de", "sen kimsin", "saat kaç": komutu yerine getir
+            elif settings.free_mode and freemode.is_free_task(text):
+                # Sınırlı serbest mod. Şaka/şiir/e-posta: hazır içerik. Çeviri/özet/düzeltme: model, yalnızca
+                # verilen metin üzerinde (son birkaç mesajı görür: "bunu çevir" önceki cevaba gönderme yapabilir).
+                kind, fixed = freemode.respond(text, any(m["role"] == "assistant" for m in history[:-1]))
+                if kind == "fixed":
+                    yield say(fixed)
+                else:
+                    async for ev in generate(history[-3:], freemode.TRANSFORM_PROMPT, settings.free_max_tokens):
+                        yield ev
+                    if state["reply"].strip():
+                        state["reply"] += settings.free_note
+                        yield _sse({"type": "token", "text": settings.free_note})
+                    else:
+                        yield say("Bunu şu an yapamadım, biraz farklı yazar mısınız?")
             else:
                 hits = await loop.run_in_executor(None, rag.search, text)
                 if hits:

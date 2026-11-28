@@ -12,8 +12,9 @@ Python, Ollama ve modeller kurmak gerekmez; yalnızca Docker (Windows'ta Docker 
 4. Yedek: `docker-yedekle.bat` → `yedek\ofis-data-TARIH.tar.gz` (veritabanı, bilgi bankası, sertifika; modeller hariç).
    Geri yükleme: `docker-geri-yukle.bat yedek\DOSYA.tar.gz`.
 5. Ağdaki diğer cihazlar bağlanamıyorsa: yönetici PowerShell'de yukarıdaki güvenlik duvarı komutunu çalıştırın (port 8443). Hâlâ olmuyorsa modemde "AP/istemci yalıtımı" açık olabilir.
-6. Başka port: `OFIS_PORT=9443 docker compose up -d`. Native sunucu (aşağıdaki bölüm) 8443'ü tutuyorsa önce onu kapatın ya da farklı port kullanın.
-7. Güncelleme: kodu çekip `docker compose up -d --build`. Veri `ofis-data` biriminde kalır.
+6. Şifre unutulursa (admin dahil): `docker-sifre-sifirla.bat KULLANICI_ADI` (adsız çalıştırınca kullanıcıları listeler). Geçici şifre ekrana yazılır, girişten sonra değiştirin.
+7. Başka port: `OFIS_PORT=9443 docker compose up -d`. Native sunucu (aşağıdaki bölüm) 8443'ü tutuyorsa önce onu kapatın ya da farklı port kullanın.
+8. Güncelleme: kodu çekip `docker compose up -d --build`. Veri `ofis-data` biriminde kalır.
 Not: tüm ayarlar `OFIS_...` ortam değişkenleriyle (docker-compose.yml `environment`) verilir. Ses/konuşma modelleri ilk kullanımda indirilir (internet gerekir).
 
 ## Çalıştırma (Docker'sız, yalnızca Windows)

@@ -86,6 +86,10 @@ class Settings(BaseSettings):
         "veya cevap konuşmada yoksa tam olarak şunu yaz: 'Bilgi bankasında bu konuda "
         "kayıt bulamadım.' Kendi genel bilgini kullanma, tahmin yürütme."
     )
+    # --- Sınırlı serbest mod: şaka, çeviri, özet, metin yazma (bilgi gerektirmeyen dil görevleri) ---
+    free_mode: bool = True
+    free_max_tokens: int = 350
+    free_note: str = "\n\n(Serbest mod: bu cevap bilgi bankasından değildir.)"
     keep_alive: str = "30m"  # model bu süre boyunca bellekte kalır (ilk cevap gecikmesi azalır)
     # --- Sohbetten öğrenme ("bunu kaydet"), yalnızca adminler ---
     learn_confirm: bool = True   # True: önce önizleme gösterilir, "evet/kaydet" ile onaylanır
