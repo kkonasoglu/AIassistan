@@ -128,6 +128,7 @@ class Settings(BaseSettings):
     # True: bilgi bankasında kayıt yoksa SORMADAN internette aranır (kullanıcı kararı). False: önce sorulur.
     web_auto: bool = True
     web_auto_prefix: str = "Bilgi bankasında kayıt bulamadım, internette baktım. "
+    weather_city: str = "İstanbul"   # hava sorusunda şehir söylenmezse (Open-Meteo; dışarı yalnızca şehir adı gider)
     web_answer: bool = True   # sonuçlardan kısa cevap çıkar (model; rakamlar doğrulanır), kartlar kaynak olarak kalır
     web_answer_note: str = "(İnternetten derlendi, şirket kaydı değildir; kaynaklar aşağıda.)"
     web_results: int = 3

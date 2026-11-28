@@ -27,7 +27,7 @@ from pydantic import BaseModel
 from app.api.deps import current_user
 from app.core.config import settings
 from app.services import (chat_store, commands, freemode, intent, knowledge, learning, llm, llm_queue, memory,
-                          notes, rag, rates, websearch)
+                          gold, notes, rag, rates, weather, websearch)
 from app.services.users import User
 
 router = APIRouter(prefix="/chat")
@@ -279,8 +279,12 @@ def stream(conv_id: int, body: MessageBody, user: User = Depends(current_user)):
                     yield ev
             elif (quick := await run(commands.quick_reply, text, user.call_name, last_assistant_reply)) is not None:
                 yield say(quick)   # "merhaba de", "sen kimsin", "saat kaç": komutu yerine getir
+            elif (rate := await run(gold.answer, text)) is not None:
+                yield say(rate)    # "altın kaç tl", "çeyrek ne kadar": piyasa verisi (çapraz kontrollü)
             elif (rate := await run(rates.answer, text)) is not None:
                 yield say(rate)    # "dolar kaç tl": link değil, TCMB'den doğrudan rakam
+            elif (wx := await run(weather.answer, text)) is not None:
+                yield say(wx)      # "istanbul'da hava nasıl": Open-Meteo (dışarı yalnızca şehir adı gider)
             elif settings.free_mode and freemode.is_free_task(text):
                 # Sınırlı serbest mod. Şaka/şiir/e-posta: hazır içerik. Çeviri/özet/düzeltme: model, yalnızca
                 # verilen metin üzerinde (son birkaç mesajı görür: "bunu çevir" önceki cevaba gönderme yapabilir).
