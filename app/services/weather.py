@@ -122,8 +122,8 @@ def answer(text: str) -> str | None:
     try:
         today = (f"Bugün en düşük {_n(d['temperature_2m_min'][0])}°C, en yüksek {_n(d['temperature_2m_max'][0])}°C"
                  f", yağış ihtimali %{d['precipitation_probability_max'][0]}.")
-        tomorrow = (f"Yarın: {WMO.get(d['weather_code'][1], 'değişken')}, {_n(d['temperature_2m_min'][1])}–"
-                    f"{_n(d['temperature_2m_max'][1])}°C, yağış ihtimali %{d['precipitation_probability_max'][1]}.")
+        tomorrow = (f"Yarın: {WMO.get(d['weather_code'][1], 'değişken')}, en düşük {_n(d['temperature_2m_min'][1])}°C, "
+                    f"en yüksek {_n(d['temperature_2m_max'][1])}°C, yağış ihtimali %{d['precipitation_probability_max'][1]}.")
         now = (f"{place['name']}: şu an {_n(c['temperature_2m'])}°C (hissedilen {_n(c['apparent_temperature'])}°C), "
                f"{WMO.get(c['weather_code'], 'değişken')}. Rüzgâr {_n(c['wind_speed_10m'])} km/s, nem %{c['relative_humidity_2m']}.")
     except (KeyError, IndexError, TypeError):
