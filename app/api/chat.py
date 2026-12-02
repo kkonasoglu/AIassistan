@@ -235,6 +235,7 @@ def stream(conv_id: int, body: MessageBody, user: User = Depends(current_user)):
             state["cards"] = [{"title": s["title"], "solution": s["solution"], "kind": "draft"}]
             yield _sse({"type": "cards", "cards": state["cards"]})
             yield say(settings.learn_preview_message if s["by"] == "ai"
+                      else settings.learn_preview_numbered_message if s["by"] == "numbered"
                       else settings.learn_preview_basic_message)
 
         try:

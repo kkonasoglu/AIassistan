@@ -116,7 +116,9 @@ def parse_learn_command(text: str) -> str | None:
         return None
     # Komut ifadesini ORİJİNAL metinden çıkar (harf biçimi korunsun)
     content = text[:m.start()] + " " + text[m.end():]
-    return " ".join(content.replace(" :", ":").split()).strip(" :-,")
+    # Satır sonları KORUNUR (numaralı adımlar satır satır gelir); yalnızca satır içi boşluklar sadeleşir
+    lines = [" ".join(line.replace(" :", ":").split()) for line in content.splitlines()]
+    return "\n".join(line for line in lines if line).strip(" :-,")
 
 
 _WEB_YES = {"evet", "ara", "araştır", "olur", "tamam", "tamamdır", "ok", "okey", "evet ara", "evet araştır",

@@ -19,9 +19,9 @@ from app.db.database import transaction
 from app.services import llm
 from app.services.intent import norm
 
-MAX_CONTENT = 3000
+MAX_CONTENT = 4000   # mesaj sınırıyla aynı: uzun metnin sonu sessizce kesilmesin
 MIN_WORDS = 5
-MAX_STEPS = 15
+MAX_STEPS = 30
 # Hata kodu: BÜYÜK harfli (KNK-204, KNK 204, KNK204) ya da tireli (knk-204).
 # Küçük harfli + boşluk KOD DEĞİLDİR: "kontrol et 10 veya 11" -> "ET-10", "VEYA-11" olmasın.
 _STRICT_CODE = re.compile(
@@ -89,8 +89,65 @@ def _sentence_case(s: str) -> str:
     s = s.strip(" .,;:-")
     if not s:
         return s
+    if s.lower().startswith(("http://", "https://", "www.")):   # adresin harfleri değişmez
+        return s
     first = "İ" if s[0] == "i" else s[0].upper()   # Türkçe: i -> İ
     return first + s[1:]
+
+
+# ---------------- Numaralı liste ----------------
+_NUM_LINE = re.compile(r"^\s*(\d{1,2})[.)]\s+(\S.*)$")
+_HEADER_LINE = re.compile(r"^\s*çözüm adımları\s*:?\s*$", re.IGNORECASE)
+
+
+def _step_text(item: str) -> str:
+    """Bir adım cümlesi: baş harfi büyür, sonunda nokta yoksa eklenir; adresle bitiyorsa dokunulmaz."""
+    item = " ".join(item.split()).strip(" ,;")
+    item = _sentence_case(item)
+    return item if item.endswith((".", "!", "?", ":", "”", '"', ")")) or re.search(r"https?://\S+$", item) else item + "."
+
+
+def _split_inline_numbers(line: str) -> list[str]:
+    """Tek satıra yapışmış "başlık 1. a 2. b 3. c" metnini satırlara açar. Yalnızca 1, 2, 3... diye ARDIŞIK
+    gelen numaralar sayılır ("T.C. 5. kat" gibi rastgele rakamlar adım olmaz)."""
+    marks = [(m.start(), m.end(), int(m.group(1)))
+             for m in re.finditer(r"(?:(?<=\s)|^)(\d{1,2})[.)]\s+(?=\S)", line)]
+    chain, expect = [], 1
+    for start, end, n in marks:
+        if n == expect:
+            chain.append((start, end, n))
+            expect += 1
+    if len(chain) < 2 or chain[0][2] != 1:
+        return [line]
+    out = [line[:chain[0][0]].strip()] if line[:chain[0][0]].strip() else []
+    for i, (start, end, n) in enumerate(chain):
+        stop = chain[i + 1][0] if i + 1 < len(chain) else len(line)
+        out.append(f"{n}. {line[end:stop].strip()}")
+    return out
+
+
+def numbered_structure(content: str) -> tuple[str, list[str]] | None:
+    """Metin zaten numaralı adımlar içeriyorsa ("1. ... 2. ...") KULLANICININ yapısı aynen korunur:
+    numaralı satırdan önceki satır(lar) başlık, her numara BİR adım (içindeki cümleler bölünmez, kısaltma
+    noktaları — T.C. — ve alt satıra taşan metin sorun olmaz). En az 2 adım ve bir başlık satırı gerekir."""
+    lines = [" ".join(l.split()) for l in content.splitlines() if l.strip()]
+    lines = [l for l in lines if not _HEADER_LINE.match(l)]
+    if len(lines) == 1:                    # satır sonları kaybolmuş tek satır: "başlık 1. a 2. b 3. c" -> satırlara aç
+        lines = _split_inline_numbers(lines[0])
+    head: list[str] = []
+    items: list[str] = []
+    for line in lines:
+        m = _NUM_LINE.match(line)
+        if m:
+            items.append(m.group(2))
+        elif items:
+            items[-1] += " " + line          # numarasız satır: önceki adımın devamı
+        else:
+            head.append(line)
+    if len(items) < 2 or not head:
+        return None
+    title = normalize_title(" ".join(head))
+    return title, [_step_text(i) for i in items][:MAX_STEPS]
 
 
 def _strip_code(text: str, span: tuple[int, int]) -> str:
@@ -187,7 +244,8 @@ def basic_structure(content: str) -> tuple[str, list[str]]:
     İlk parça başlık olur, kalanlar numaralı adımlar. Hata kodu başlığın başına alınır."""
     text = _prepare(content)
     parts: list[str] = []
-    for sentence in re.split(r"(?<=[.!?])\s+|\n+", text):
+    # "T.C. kimlik", "vb. işlemler" gibi kısaltma noktaları cümle sonu sayılmaz
+    for sentence in re.split(r"(?<![A-ZÇĞİÖŞÜ]\.)(?<!\bvb\.)(?<!\bvs\.)(?<!\börn\.)(?<!\bsn\.)(?<=[.!?])\s+|\n+", text):
         for seg in _split_sequence(sentence):
             seg = re.sub(r"^\s*önce\b\s*,?\s*", "", seg.strip(), flags=re.IGNORECASE).strip(" .,;:-")
             if seg:
@@ -210,6 +268,10 @@ def basic_structure(content: str) -> tuple[str, list[str]]:
 def structure(content: str) -> dict:
     """Dağınık anlatımı {"title", "solution", "by"} haline getirir. by: "ai" | "basic"."""
     content = "\n".join(" ".join(l.split()) for l in content.splitlines() if l.strip())[:MAX_CONTENT]
+    numbered = numbered_structure(content)
+    if numbered:                      # kullanıcı adımları kendisi numaralamış: yapıya dokunma, model de kullanma
+        title, steps = numbered
+        return {"title": title, "solution": format_solution(steps), "by": "numbered"}
     try:
         ai = _validate_ai(llm.complete_text(STRUCT_PROMPT, "Metin: " + content), content)
     except Exception:  # Ollama kapalı, zaman aşımı vb. -> kural tabanlıya düş

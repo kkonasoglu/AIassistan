@@ -108,6 +108,11 @@ class Settings(BaseSettings):
         "kontrol edin, yapay zeka yanlış anlamış olabilir. Doğruysa \"kaydet\" yazın. "
         "Başlığı değiştirmek için \"başlık: yeni başlık\", vazgeçmek için \"iptal\" yazın."
     )
+    learn_preview_numbered_message: str = (   # kullanıcının numaralı adımları aynen alındıysa
+        "Numaralı adımlarınızı olduğu gibi kullandım (hiçbir şey değiştirmedim, yalnızca yazım biçimi). "
+        "Kontrol edin; doğruysa \"kaydet\" yazın. Başlığı değiştirmek için \"başlık: yeni başlık\", "
+        "vazgeçmek için \"iptal\" yazın."
+    )
     learn_preview_basic_message: str = (   # anlatılan cümleler olduğu gibi düzenlendiyse
         "Kaydedilecek kaydı anlattığınız cümlelerden olduğu gibi düzenledim. Kontrol edin; "
         "doğruysa \"kaydet\" yazın. Başlığı değiştirmek için \"başlık: yeni başlık\", "
