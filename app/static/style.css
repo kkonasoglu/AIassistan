@@ -289,7 +289,12 @@ button.side-toggle { padding: 4px 10px; font-size: 18px; line-height: 1.2; }
 .problems-head { display: flex; align-items: center; gap: 10px; }
 .problems-head h2 { flex: 1; margin: 0; font-size: 17px; }
 #problems-info { font-size: 13px; }
-#problems-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-.problem { flex: none; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); }
-.problem summary { padding: 10px 12px; cursor: pointer; font-weight: 600; overflow-wrap: anywhere; }
-.problem .kb-solution { padding: 0 12px 12px; }
+#problems-list { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+                 grid-auto-rows: minmax(110px, auto); align-content: start; gap: 10px; padding: 2px; }
+button.problem { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; text-align: left; padding: 14px;
+                 border: 1px solid var(--line); border-radius: 12px; background: var(--soft); color: var(--text); font: inherit; }
+button.problem:hover { border-color: var(--accent); background: var(--soft); transform: translateY(-2px); }
+button.problem b { font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+button.problem span { font-size: 12.5px; color: var(--muted); }
+#problems-detail { flex: 1; overflow-y: auto; }
+#problems-detail h3 { margin: 12px 0 10px; font-size: 17px; }
