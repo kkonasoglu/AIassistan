@@ -38,6 +38,7 @@
       <button id="side-toggle" class="side-toggle" type="button" title="Sohbet listesini aç/kapat" aria-label="Sohbet listesini aç/kapat" aria-expanded="true">☰</button>
       <h1>Teknik Destek Asistanı Dinyo</h1>
       <span id="who" class="muted"></span>
+      <button id="problems-btn" type="button">Sorunlar</button>
       <a id="kb-link" href="/knowledge.html" class="hidden"><button>Bilgi bankası</button></a>
       <a id="admin-link" href="/admin.html" class="hidden"><button>Kullanıcılar</button></a>
       <button id="pw-btn">Şifre değiştir</button>
@@ -87,6 +88,15 @@
   <script src="/app.js"></script>
   <script src="/dinyo.js"></script>
   <script src="/speak.js"></script>
+  <dialog id="problems-dialog" aria-label="Sorun listesi">
+    <div class="problems-box">
+      <div class="problems-head"><h2>Sorunlar ve çözümleri</h2><button id="problems-close" type="button">Kapat</button></div>
+      <input id="problems-search" type="search" placeholder="Listede ara…" aria-label="Listede ara">
+      <div id="problems-info" class="muted"></div>
+      <div id="problems-list"></div>
+    </div>
+  </dialog>
+  <script src="/problems.js"></script>
   <script src="/chat.js"></script>
   <script src="/voice.js"></script>
   <script>

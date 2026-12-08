@@ -5,7 +5,7 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 
-from app.api import admin, auth, chat, health, voice
+from app.api import admin, auth, chat, health, problems, voice
 from app.api.deps import csrf_guard
 from app.core.config import settings
 from app.db.database import init_db
@@ -45,6 +45,7 @@ api.include_router(auth.router)
 api.include_router(admin.router)
 api.include_router(chat.router)
 api.include_router(voice.router)
+api.include_router(problems.router)
 app.include_router(api)
 
 # En sonda statik sayfalar (aksi halde "/" her şeyi yakalar)

@@ -78,3 +78,5 @@ Tamamen yerel/offline ofis yapay zeka asistanı. Veri dışarı çıkmaz.
 15. **İnternet araması artık otomatik** (kullanıcı kararı, 2026-11-28): kayıt yoksa sormadan aranır (`OFIS_WEB_AUTO`, varsayılan true). Soru cümlesi DuckDuckGo'ya gider (temizlenmiş).
 16. **Linkler yerine cevap:** `app/services/rates.py` (TCMB today.xml, 30 dk önbellek, 2 deneme; TLS bazen takılıyor, ilk sorgu ~10 sn) ve `websearch.direct_answer` (model sonuçlardan kısa cevap; rakam doğrulaması `check_answer`). Canlı: başkent sorusu doğru, altın/hava için sonuç özetlerinde rakam olmadığından cevap çıkmadı (kartlar gösterildi). Altın TCMB dosyasında yok.
 17. **Altın + hava:** `app/services/gold.py` (finans.truncgil.com/today.json; ons x USD/31.1035 çapraz kontrolü), `app/services/weather.py` (Open-Meteo geocoding + forecast, yalnızca PPL yerleşim yerleri, yurt dışında nüfus >= 100 bin). Docker'da canlı doğrulandı (gram/çeyrek/ons/gümüş; İstanbul/Ankara/İzmir/Trabzon/Londra).
+
+18. **Sorun listesi:** üstteki "Sorunlar" düğmesi; giriş yapan herkes kayıtları salt okur (`GET /api/problems`, `app/static/problems.js`).
