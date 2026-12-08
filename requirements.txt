@@ -24,8 +24,8 @@ av>=14,<17
 # İnternet araması (DuckDuckGo): bilgi bankasında cevap yoksa
 ddgs
 
-# Sesli yanıt (metinden konuşmaya): Türkçe erkek ses, sunucuda, çevrimdışı
-piper-tts
+# Sesli yanıt (metinden konuşmaya): Türkçe kadın/erkek ses, sunucuda, çevrimdışı
+supertonic==1.3.1
 
 # Testler icin
 httpx

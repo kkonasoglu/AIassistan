@@ -34,15 +34,15 @@ class Settings(BaseSettings):
     stt_beam_size: int = 5
     stt_models_path: Path | None = None    # modelleri başka klasörde tutmak için; boşsa data/models
 
-    # --- Sesli yanıt (metinden konuşmaya): Piper, sunucuda, CPU, çevrimdışı. Türkçe ERKEK ses ---
-    # LİSANS: varsayılan ses CC BY-NC-SA 4.0 (ticari olmayan kullanım). Şirket içi kullanım için kullanıcı karar verir.
+    # --- Sesli yanıt (metinden konuşmaya): Supertonic 3, sunucuda, CPU, çevrimdışı ---
     tts_enabled: bool = True
-    tts_voice: str = "tr_TR-dfki-medium"   # Piper ses adı (Hugging Face rhasspy/piper-voices); ilk kullanımda indirilir
-    tts_length_scale: float = 1.0          # konuşma hızı: <1 hızlı, >1 yavaş
-    tts_female_pitch: float = 1.4          # "kadın" ses: aynı model, perde bu kat yükseltilir (tiz, tatlı robot sesi)
+    tts_voice_male: str = "M1"             # M1-M5
+    tts_voice_female: str = "F2"           # F1-F5
+    tts_speed: float = 1.05                # konuşma hızı: büyük = hızlı
+    tts_steps: int = 6                     # kalite/süre dengesi: yüksek = daha temiz ama daha yavaş
     tts_max_chars: int = 700              # tek seferde okunacak üst sınır (uzun cevaplar cümle sınırından kesilir)
     tts_preload: bool = True               # sunucu açılırken modeli arka planda yükle
-    tts_models_path: Path | None = None    # boşsa data/models/tts
+    tts_models_path: Path | None = None    # boşsa data/models/supertonic-3
 
     # --- LLM ---
     ollama_host: str = "http://localhost:11434"
@@ -173,7 +173,7 @@ class Settings(BaseSettings):
 
     @property
     def tts_dir(self) -> Path:
-        return self.tts_models_path or self.models_dir / "tts"
+        return self.tts_models_path or self.models_dir / "supertonic-3"
 
     @property
     def certs_dir(self) -> Path:

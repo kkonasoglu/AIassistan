@@ -17,11 +17,16 @@ H = {"X-Requested-With": "fetch"}
 
 class FakeVoice:
     calls = []
+    sample_rate = 44100
 
-    def synthesize_wav(self, text, wav_file, syn_config=None, **kw):
-        FakeVoice.calls.append((text, syn_config))
-        wav_file.setnchannels(1); wav_file.setsampwidth(2); wav_file.setframerate(22050)
-        wav_file.writeframes(b"\x00\x01" * 2205)
+    def get_voice_style(self, name):
+        return name
+
+    def synthesize(self, text, style, **kw):
+        if "¤" in text:
+            raise ValueError("Found 1 unsupported character(s): ['¤']")
+        FakeVoice.calls.append((text, style, kw))
+        return [[0.0, 0.5, -2.0] * 100], None
 
 
 class CleanForSpeech(unittest.TestCase):
@@ -55,27 +60,24 @@ class SynthService(unittest.TestCase):
         tts._voice = None
 
     def test_returns_valid_wav_with_cleaned_text_and_speed(self):
-        with patch.object(tts, "_load", return_value=FakeVoice()), patch.object(settings, "tts_length_scale", 1.2):
+        import io
+        with patch.object(tts, "_load", return_value=FakeVoice()), patch.object(settings, "tts_speed", 1.2):
             data = tts.synthesize("KNK-204 hatası")
-        import io
         with wave.open(io.BytesIO(data)) as w:
-            self.assertEqual(w.getframerate(), 22050)
-        text, cfg = FakeVoice.calls[0]
-        self.assertEqual(text, "K N K, 204 hatası")
-        self.assertEqual(cfg.length_scale, 1.2)
+            self.assertEqual((w.getframerate(), w.getnframes(), w.getsampwidth()), (44100, 300, 2))
+        text, style, kw = FakeVoice.calls[0]
+        self.assertEqual((text, style, kw["lang"], kw["speed"]), ("K N K, 204 hatası", "M1", "tr", 1.2))
 
-    def test_female_voice_raises_pitch_and_compensates_speed(self):
-        import io
-        with patch.object(tts, "_load", return_value=FakeVoice()), patch.object(settings, "tts_female_pitch", 1.4):
-            data = tts.synthesize("merhaba", "female")
-            male = tts.synthesize("merhaba", "male")
-        with wave.open(io.BytesIO(data)) as w:
-            self.assertEqual(w.getframerate(), int(22050 * 1.4))
-            self.assertEqual(w.getnframes(), 2205)               # örnekler aynı, yalnızca hız etiketi değişti
-        with wave.open(io.BytesIO(male)) as w:
-            self.assertEqual(w.getframerate(), 22050)
-        self.assertAlmostEqual(FakeVoice.calls[0][1].length_scale, 1.4)   # tizleşince hızlanan ses yavaşlatılır
-        self.assertEqual(FakeVoice.calls[1][1].length_scale, 1.0)
+    def test_female_and_male_use_their_own_voices(self):
+        with patch.object(tts, "_load", return_value=FakeVoice()):
+            tts.synthesize("merhaba", "female")
+            tts.synthesize("merhaba", "male")
+        self.assertEqual([c[1] for c in FakeVoice.calls], ["F2", "M1"])
+
+    def test_unsupported_symbol_is_dropped_and_names_are_spoken(self):
+        with patch.object(tts, "_load", return_value=FakeVoice()):
+            self.assertTrue(tts.synthesize("AnyDesk ¤ 50 ₺"))
+        self.assertEqual(" ".join(FakeVoice.calls[0][0].split()), "Enidesk 50 lira")
 
     def test_empty_speech_does_not_load_model(self):
         with patch.object(tts, "_load") as load:
@@ -91,9 +93,9 @@ class SynthService(unittest.TestCase):
             tts.synthesize("merhaba"); tts.synthesize("tekrar")
         self.assertEqual(load.call_count, 1)
 
-    def test_default_voice_and_models_dir(self):
-        self.assertEqual(settings.tts_voice, "tr_TR-dfki-medium")
-        self.assertEqual(settings.tts_dir.name, "tts")
+    def test_default_voices_and_models_dir(self):
+        self.assertEqual((settings.tts_voice_male, settings.tts_voice_female), ("M1", "F2"))
+        self.assertEqual(settings.tts_dir.name, "supertonic-3")
 
 
 class SpeakApi(unittest.TestCase):
