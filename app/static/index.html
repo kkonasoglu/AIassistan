@@ -132,7 +132,7 @@
         openNameDialog("", u => renamed(user, u));
       }
       Voice.init();
-      openPrivacyDialog();   // en son açılır: ad penceresinin de üstünde durur
+      setTimeout(openPrivacyDialog, 4000);   // ekran açılır açılmaz değil, biraz sonra uyarır
     }
 
     async function loadStatus() {
