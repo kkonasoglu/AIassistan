@@ -58,7 +58,7 @@ def transcribe(path: str) -> str:
     model = get_model()
     kwargs = {"hotwords": settings.stt_hotwords} if settings.stt_hotwords else {}
     segments, _ = model.transcribe(
-        path, language=settings.stt_language, beam_size=1,
+        path, language=settings.stt_language, beam_size=settings.stt_beam_size,
         vad_filter=True,                     # sessiz kısımları atar (hem hız, hem uydurma önler)
         condition_on_previous_text=False, **kwargs)
     return " ".join(s.text.strip() for s in segments).strip()

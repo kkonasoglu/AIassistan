@@ -319,3 +319,8 @@ button.problem span { align-self: flex-start; padding: 2px 10px; border-radius: 
 :root[data-theme="portal"] .conv.active { background: var(--accent); color: var(--accent-text); }
 :root[data-theme="portal"] .badge.admin, :root[data-theme="portal"] button.problem span,
 :root[data-theme="portal"] .problems-head::before, :root[data-theme="portal"] a { color: #2fd9a0; }
+
+/* Gizlilik uyarısı */
+dialog.privacy { width: min(520px, 94vw); border: 2px solid var(--accent); padding: 24px; }
+dialog.privacy h2 { margin-top: 0; }
+dialog.privacy .primary { width: 100%; padding: 11px; }

@@ -37,6 +37,7 @@ function say(box, text, kind = "error") {
 }
 
 async function logout() {
+  try { sessionStorage.removeItem("dinyo-privacy-ok"); } catch (_) {}
   try { await api("/api/auth/logout", "POST"); } catch (_) {}
   location.href = "/";
 }
@@ -130,4 +131,24 @@ function openNameDialog(current, done) {
   document.body.append(dlg);
   dlg.showModal();
   input.focus();
+}
+
+// Gizlilik uyarısı: her girişte bir kez gösterilir; "Anladım" denmeden kapanmaz.
+function openPrivacyDialog() {
+  try { if (sessionStorage.getItem("dinyo-privacy-ok") === "1") return; } catch (_) {}
+  const dlg = el("dialog", { class: "privacy" });
+  const ok = el("button", { class: "primary", type: "button" }, "Anladım");
+  ok.addEventListener("click", () => {
+    try { sessionStorage.setItem("dinyo-privacy-ok", "1"); } catch (_) {}
+    dlg.close();
+    dlg.remove();
+  });
+  dlg.addEventListener("cancel", ev => ev.preventDefault());   // Esc ile geçilmesin
+  dlg.append(el("h2", {}, "⚠ Gizli bilgi yapıştırmayın"),
+    el("p", {}, "Sohbete müşteri adı, T.C. kimlik veya vergi numarası, şifre, kart ya da hesap bilgisi yazmayın."),
+    el("p", { class: "muted" }, "Bilgi bankasında cevabı olmayan sorular internette aranabilir. Kaydedilen çözümleri tüm kullanıcılar görür."),
+    el("div", { class: "form-actions" }, ok));
+  document.body.append(dlg);
+  dlg.showModal();
+  ok.focus();
 }

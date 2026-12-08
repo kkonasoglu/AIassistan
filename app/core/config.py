@@ -28,9 +28,10 @@ class Settings(BaseSettings):
     stt_threads: int = 0           # 0 = otomatik
     stt_preload: bool = True       # sunucu açılırken modeli arka planda yükle (ilk kullanıcı beklemesin)
     stt_max_bytes: int = 8 * 1024 * 1024   # tek kayıt üst sınırı (~60 sn konuşma bundan çok küçüktür)
-    # İsteğe bağlı: alan terimlerini tanımaya yardım eder, örn. "Mysoft konnektör e-Fatura e-İmza KNK".
-    # Boş bırakıldı: Türkçe doğruluğu gerçek sesle test edilmeden ayarlanmamalı.
-    stt_hotwords: str = ""
+    # Ofis terimleri: tanımaya yardım eder; yeni program/terim adı çıktıkça buraya eklenir.
+    # Yapay sesle ölçüm (28 kelime): beam 1 ve terimsiz 8 hata, beam 5 ve terimli 1 hata, süre +1 sn.
+    stt_hotwords: str = "e-imza konnektör AnyDesk yazıcı e-fatura Mysoft ArkSigner"
+    stt_beam_size: int = 5
     stt_models_path: Path | None = None    # modelleri başka klasörde tutmak için; boşsa data/models
 
     # --- Sesli yanıt (metinden konuşmaya): Piper, sunucuda, CPU, çevrimdışı. Türkçe ERKEK ses ---

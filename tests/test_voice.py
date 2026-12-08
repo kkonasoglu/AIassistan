@@ -136,7 +136,7 @@ class SttService(unittest.TestCase):
         self.assertEqual(kwargs["language"], "tr")
         self.assertTrue(kwargs["vad_filter"])                         # sessizlikte uydurmayı önler
         self.assertFalse(kwargs["condition_on_previous_text"])
-        self.assertNotIn("hotwords", kwargs)                          # varsayılan: kapalı
+        self.assertIn("hotwords", kwargs)                          # varsayılan: ofis terimleri
 
     def test_hotwords_are_passed_when_configured(self):
         with patch.object(stt, "_load", return_value=FakeModel()), \
