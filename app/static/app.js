@@ -67,23 +67,43 @@ function openPasswordDialog() {
 
 // Tema rengi: gözlere dokununca sıradaki neon renge geçilir; tercih bu tarayıcıda hatırlanır, tüm sayfalarda geçerlidir.
 const Theme = (() => {
-  const COLORS = [   // [ad, ana renk, parlama]
+  // [ad, ana renk, parlama]. "Mükellef Portal" tam temadır (lacivert zemin + zümrüt yeşili, style.css);
+  // diğerleri siyah zeminde yalnızca vurgu rengini değiştirir.
+  const COLORS = [
+    ["Mükellef Portal", "#12c98c", "#009966"],
     ["Mavi", "#19c8ff", "#0aa4ff"], ["Yeşil", "#2ee89a", "#10b36d"], ["Mor", "#b18cff", "#7c4dff"],
     ["Pembe", "#ff66b3", "#e0388a"], ["Turuncu", "#ffa72b", "#e07b00"], ["Sarı", "#ffe14d", "#d9b400"],
   ];
+  const KEY = "dinyo-theme", PROPS = ["--accent", "--accent-hover", "--accent-soft", "--neon", "--neon-glow"];
   let i = 0;
   function apply(n) {
     i = ((n % COLORS.length) + COLORS.length) % COLORS.length;
-    const [, main, glow] = COLORS[i], root = document.documentElement.style;
-    root.setProperty("--accent", main);
-    root.setProperty("--accent-hover", `color-mix(in srgb, ${main} 75%, #fff)`);
-    root.setProperty("--accent-soft", `color-mix(in srgb, ${main} 16%, #0b0b0e)`);
-    root.setProperty("--neon", main);
-    root.setProperty("--neon-glow", glow);
-    try { localStorage.setItem("dinyo-color", String(i)); } catch (_) {}
-    return COLORS[i][0];
+    const [name, main, glow] = COLORS[i], html = document.documentElement, root = html.style;
+    PROPS.forEach(p => root.removeProperty(p));
+    if (i === 0) html.dataset.theme = "portal";
+    else {
+      delete html.dataset.theme;
+      root.setProperty("--accent", main);
+      root.setProperty("--accent-hover", `color-mix(in srgb, ${main} 75%, #fff)`);
+      root.setProperty("--accent-soft", `color-mix(in srgb, ${main} 16%, #0b0b0e)`);
+      root.setProperty("--neon", main);
+      root.setProperty("--neon-glow", glow);
+    }
+    const select = document.getElementById("theme-select");
+    if (select) select.value = name;
+    try { localStorage.setItem(KEY, name); } catch (_) {}
+    return name;
   }
-  try { apply(parseInt(localStorage.getItem("dinyo-color") || "0", 10) || 0); } catch (_) { apply(0); }
+  let saved = "";
+  try { saved = localStorage.getItem(KEY) || ""; } catch (_) {}
+  apply(Math.max(0, COLORS.findIndex(c => c[0] === saved)));
+
+  const select = document.getElementById("theme-select");   // ⚙ penceresindeki "Tema" listesi
+  if (select) {
+    for (const [name] of COLORS) select.append(new Option(name === COLORS[0][0] ? name + " teması" : "Siyah - " + name, name));
+    select.value = COLORS[i][0];
+    select.addEventListener("change", () => apply(COLORS.findIndex(c => c[0] === select.value)));
+  }
   return { next: () => apply(i + 1), name: () => COLORS[i][0] };
 })();
 

@@ -11,11 +11,20 @@ const Problems = (() => {
     for (const id of ["problems-search", "problems-info", "problems-list"]) $(id).classList.toggle("hidden", detail);
   }
 
+  // Numaralı satırlar ayrı adım kutuları olur; diğer satırlar düz yazı ("Çözüm adımları:" başlığı atlanır)
+  function body(solution) {
+    return solution.split("\n").map(line => {
+      const m = line.match(/^\s*(\d{1,2})[.)]\s+(.*)$/);
+      if (m) return el("div", { class: "step" }, el("i", {}, m[1]), el("div", {}, m[2]));
+      return /^\s*(çözüm adımları\s*:?)?\s*$/i.test(line) ? "" : el("p", {}, line);
+    });
+  }
+
   function show(r) {
     $("problems-detail").replaceChildren(
       el("button", { type: "button", class: "problem-back", onclick: () => view(false) }, "← Listeye dön"),
       el("h3", {}, r.title),
-      el("div", { class: "kb-solution" }, r.solution));
+      ...body(r.solution));
     view(true);
     $("problems-detail").scrollTop = 0;
   }

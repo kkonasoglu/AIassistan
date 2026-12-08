@@ -60,12 +60,14 @@
         <form id="chat-form" class="composer">
           <div class="composer-row">
             <div class="voice-menu">
-              <button type="button" id="voice-menu-btn" class="icon-btn" title="Ses ayarları" aria-label="Ses ayarları"
+              <button type="button" id="voice-menu-btn" class="icon-btn" title="Ayarlar" aria-label="Ayarlar"
                       aria-haspopup="true" aria-expanded="false">⚙</button>
               <div id="voice-panel" class="voice-panel hidden" role="dialog" aria-label="Ses ayarları">
-                <b>Ses ayarları</b>
+                <b>Ayarlar</b>
                 <label class="check"><input type="checkbox" id="speak-on" checked> Sesli yanıt (cevabı otomatik oku)</label>
                 <label class="check"><input type="checkbox" id="auto-send" checked> Konuşma bitince otomatik gönder</label>
+                <label for="theme-select">Tema</label>
+                <select id="theme-select" aria-label="Tema seçimi"></select>
                 <label for="voice-gender">Dinyo'nun sesi</label>
                 <select id="voice-gender" aria-label="Ses seçimi">
                   <option value="male">🧔 Erkek sesi</option>

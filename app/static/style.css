@@ -281,20 +281,41 @@ button.side-toggle { padding: 4px 10px; font-size: 18px; line-height: 1.2; }
 .composer-row .icon-btn:hover, .composer-row .icon-btn[aria-expanded="true"] { background: var(--soft); border-color: transparent; color: var(--text); }
 .composer-row > button.primary { padding: 0 16px; }
 
-/* ---- Sorun listesi (salt okunur) ---- */
-#problems-dialog { width: min(720px, calc(100vw - 32px)); max-width: none; height: min(80vh, 720px); padding: 0; background: var(--card); color: var(--text);
-                   border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
-#problems-dialog::backdrop { background: rgba(0, 0, 0, .7); }
-.problems-box { display: flex; flex-direction: column; gap: 10px; height: 100%; padding: 16px; box-sizing: border-box; }
-.problems-head { display: flex; align-items: center; gap: 10px; }
-.problems-head h2 { flex: 1; margin: 0; font-size: 17px; }
+/* ---- Sorun listesi (salt okunur): büyük pencere ---- */
+#problems-dialog { width: min(1120px, 96vw); max-width: none; height: 90vh; max-height: 90vh; padding: 0; overflow: hidden;
+                   background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-lg); }
+#problems-dialog[open] { animation: pop .22s ease-out; }
+@keyframes pop { from { opacity: 0; transform: translateY(14px) scale(.97); } }
+#problems-dialog::backdrop { background: rgba(2, 5, 16, .75); backdrop-filter: blur(3px); }
+.problems-box { display: flex; flex-direction: column; gap: 14px; height: 100%; padding: 22px 24px; box-sizing: border-box; }
+.problems-head { display: flex; align-items: center; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.problems-head::before { content: "?"; flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px;
+                         background: var(--accent-soft); color: var(--accent); font-size: 22px; font-weight: 700; }
+.problems-head h2 { flex: 1; margin: 0; font-size: 22px; }
+#problems-search { padding: 12px 14px; font-size: 15px; border-radius: 10px; }
 #problems-info { font-size: 13px; }
-#problems-list { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-                 grid-auto-rows: minmax(110px, auto); align-content: start; gap: 10px; padding: 2px; }
-button.problem { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; text-align: left; padding: 14px;
-                 border: 1px solid var(--line); border-radius: 12px; background: var(--soft); color: var(--text); font: inherit; }
+#problems-list { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                 grid-auto-rows: minmax(140px, auto); align-content: start; gap: 14px; padding: 3px; }
+button.problem { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; text-align: left; padding: 18px;
+                 border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); font: inherit; }
 button.problem:hover { border-color: var(--accent); background: var(--soft); transform: translateY(-2px); }
-button.problem b { font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
-button.problem span { font-size: 12.5px; color: var(--muted); }
-#problems-detail { flex: 1; overflow-y: auto; }
-#problems-detail h3 { margin: 12px 0 10px; font-size: 17px; }
+button.problem b { font-size: 16px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+button.problem span { align-self: flex-start; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+                      background: var(--accent-soft); color: var(--accent); }
+#problems-detail { flex: 1; overflow-y: auto; padding-right: 6px; overflow-wrap: anywhere; }
+#problems-detail h3 { margin: 16px 0 14px; font-size: 21px; }
+#problems-detail .step { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 10px; padding: 14px 16px; font-size: 15px;
+                         background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+#problems-detail .step i { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%;
+                           background: var(--accent); color: var(--accent-text); font-style: normal; font-weight: 700; font-size: 13px; }
+
+/* ================= Mükellef Portal teması: lacivert zemin + zümrüt yeşili ================= */
+:root[data-theme="portal"] {
+  --bg: #080d20; --card: #0d142b; --soft: #151e38; --text: #e8ecf5; --muted: #8d99b3; --line: #1f2a46;
+  --accent: #009966; --accent-hover: #00ad74; --accent-soft: #0b2c33; --accent-text: #ffffff;
+  --neon: #12c98c; --neon-glow: #009966; --face: #080d20;
+}
+:root[data-theme="portal"] header, :root[data-theme="portal"] .sidebar { background: #050919; }
+:root[data-theme="portal"] .conv.active { background: var(--accent); color: var(--accent-text); }
+:root[data-theme="portal"] .badge.admin, :root[data-theme="portal"] button.problem span,
+:root[data-theme="portal"] .problems-head::before, :root[data-theme="portal"] a { color: #2fd9a0; }

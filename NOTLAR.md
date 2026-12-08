@@ -80,3 +80,4 @@ Tamamen yerel/offline ofis yapay zeka asistanı. Veri dışarı çıkmaz.
 17. **Altın + hava:** `app/services/gold.py` (finans.truncgil.com/today.json; ons x USD/31.1035 çapraz kontrolü), `app/services/weather.py` (Open-Meteo geocoding + forecast, yalnızca PPL yerleşim yerleri, yurt dışında nüfus >= 100 bin). Docker'da canlı doğrulandı (gram/çeyrek/ons/gümüş; İstanbul/Ankara/İzmir/Trabzon/Londra).
 
 18. **Sorun listesi:** üstteki "Sorunlar" düğmesi; giriş yapan herkes kayıtları salt okur (`GET /api/problems`, `app/static/problems.js`).
+19. **Mükellef Portal teması** (varsayılan; lacivert + zümrüt) ⚙ > Tema ya da gözlere tıklayarak değişir (`Theme` app.js, `:root[data-theme="portal"]`). Sorun penceresi büyük, adımlar numaralı kutular.
